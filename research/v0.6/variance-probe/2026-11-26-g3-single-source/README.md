@@ -67,6 +67,14 @@ site 轴同样：raw 的 `building` 有 69 个值，镜像有 73 个；69 与 73
 
 未解决：镜像与 raw 的 20,762 行差仍未逐 episode 对账；本轮没有构造 `episode_index ↔ uuid`，也没有把 raw scene 行当作镜像子集。
 
+### task_text K=2,432 vs 2,418 未对账
+
+- 现象：tie-break 敏感性（`../../reference-and-representation/2026-11-27-label-conflicts/`）三规则 K 均为 2,432；first/last episodes 73,413、drop 73,372。本目录 task_text 轴 K=2,418、N=73,413。差 14 簇，未对账。
+- 缺哪个输入：完整 raw-meta CSV（74,896 行，带 `uuid`、`success`、`scene_id`、`building`、`current_task`），即 `tools/tie_break_sensitivity.py --raw-meta` 的输入；该文件在仓外、未入库。
+- 仓内 gz 实际：`droid_raw_single_source.csv.gz` 73,413 行、`episode_id` 唯一 73,413（已去重）、`building||current_task` 键 2,418、无缺 `building`/`current_task` 的行。它是去重归一后的单源派生语料，不含重复 UUID 的原始两条记录，无法在仓内重跑 tie-break 得到 2,432 的簇集。
+- 闭合条件：完整 raw-meta 入库后，在同一原始输入上先做 tie-break 去重，再与本目录 task_text 聚合逐簇 diff，定位 14 簇归属。
+- 现状：不可判定，阻塞保留；对账前 task_text 不签发，2,432 不得当作单源任务轴 K。
+
 ## 文件
 
 `droid_raw_single_source.csv.gz` 是共用的六列行集；`site_corpus.csv.gz`、`task_text_corpus.csv.gz`、`native_corpus.csv.gz` 是三轴输入；`driver-*.json`、`bootstrap-*.json` 是逐轴输出；`three-axis.json` 是汇总。
