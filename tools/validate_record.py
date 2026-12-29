@@ -2001,41 +2001,52 @@ def run_self_test(example_dir):
           lambda d: d["episodes"][2]["violations"][0].update({"type": "mystery"}),
           "known type")
 
-    failed = 0
+    reject_failed = 0
     for name, rec, expect in cases:
         errs = check(rec)
         if not errs:
-            failed += 1
+            reject_failed += 1
             print(f"  FAIL {name}: accepted, should have been rejected")
         elif not any(expect in e for e in errs):
-            failed += 1
+            reject_failed += 1
             print(f"  FAIL {name}: rejected for the wrong reason: {errs[0]}")
         else:
             print(f"  ok   {name}")
+    accept_failed = 0
     for name, rec in accept_cases:
         errs = check(rec)
         blocked = [e for e in errs if "blocked axis" in e]
         if blocked:
-            failed += 1
+            accept_failed += 1
             print(f"  FAIL {name}: rejected on blocked axis: {blocked[0]}")
         else:
             print(f"  ok   {name}")
+    obs_failed = 0
     for name, doc, expect in obs_cases:
         errs = check_observation(doc)
         if not errs:
-            failed += 1
+            obs_failed += 1
             print(f"  FAIL {name}: accepted, should have been rejected")
         elif not any(expect in e for e in errs):
-            failed += 1
+            obs_failed += 1
             print(f"  FAIL {name}: rejected for the wrong reason: {errs[0]}")
         else:
             print(f"  ok   {name}")
 
-    total = len(cases) + len(obs_cases)
-    if failed:
-        print(f"self-test: {total - failed}/{total} mutations rejected as intended")
+    # Denominator caliber: `cases` + `obs_cases` are rejection mutations expected to
+    # be rejected; `accept_cases` are positive controls expected to be accepted.
+    # The two groups are tallied separately so the printed number states which
+    # denominator it counts, instead of folding the accept controls into one total.
+    reject_total = len(cases) + len(obs_cases)
+    accept_total = len(accept_cases)
+    reject_ok = reject_total - reject_failed - obs_failed
+    accept_ok = accept_total - accept_failed
+    if reject_failed or obs_failed or accept_failed:
+        print(f"self-test: {reject_ok}/{reject_total} rejection mutations rejected; "
+              f"{accept_ok}/{accept_total} positive controls accepted")
         return 1
-    print(f"self-test: {total}/{total} mutations rejected as intended")
+    print(f"self-test: {reject_ok}/{reject_total} rejection mutations rejected; "
+          f"{accept_ok}/{accept_total} positive controls accepted")
     return 0
 
 

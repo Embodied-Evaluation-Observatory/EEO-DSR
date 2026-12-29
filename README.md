@@ -12,7 +12,7 @@ EEO-DSR 是数据集声明与标识层的独立核验器，和可复算的溯源
 
 标题保留“成功率精度层”：逐簇求和、单例分层、ρ-free 界、簇级 bootstrap、偏差/覆盖模拟、极端偏斜夹具是推断而非计数，且与 ρ 算在什么之上无关，是可复用资产。
 
-> 本文是 V0.6 定位修订，统计逻辑未改；公开基线是 `main@2ac1caf`。2026-11-27 的治理与统计修补，相关文件（repair.zip、temp/）已从公开仓库移除；当前 main 不包含这两个目标，且已加入 .gitignore。”公开与界面治理规则、G1–G3 的标注格式和逐读数签发粒度，见 [`GOVERNANCE-ADDENDUM.md`](GOVERNANCE-ADDENDUM.md)。
+> 本文是 V0.6 定位修订，统计逻辑未改；公开基线是 `main@8b207e99a36d13bd93926deb5c7d91ca803290a8`。2026-11-27 的治理与统计修补，相关文件（repair.zip、temp/）已从公开仓库移除；当前 main 不包含这两个目标，且已加入 .gitignore。公开与界面治理规则、G1–G3 的标注格式和逐读数签发粒度，见 [`GOVERNANCE-ADDENDUM.md`](GOVERNANCE-ADDENDUM.md)。
 
 ## 三种读数必须分开
 
@@ -295,6 +295,8 @@ fork 防伪靠三层可验证性：用途限定必填且校验器拒收剥掉的
 | `METHOD.md` | 方法：单元、切分、五维与 NEES 的关系、阈值归属、六类同步判定与结构性故障映射、去重发现、NEES 数学、封顶公式、精确零失败界、轨迹分散度、引用规则、放弃条件 |
 | `schema/record.schema.json` | 记录规范形式（`eeo-dataset-review/0.5`） |
 | `schema/sync-observation.schema.json` | 时钟观测件（`eeo-sync-observation/0.1`） |
+| `schema/slice/README.md` | 切片契约：读数剖面片段的分段归属与键身份（研究读数，不是记录 schema） |
+| `schema/slice/dsr-cluster-identity.schema.json` | 切片簇身份键结构校验片段（键字段、连接键、冻结轴） |
 | `schema/examples/record-example.json` | 全量、同步已核验、可算 |
 | `schema/examples/record-example-unestimable.json` | 不可算（零方差占优），分散度仍可算 |
 | `schema/examples/record-example-degraded.json` | 样本级、同步未核验、封顶 |
@@ -305,6 +307,10 @@ fork 防伪靠三层可验证性：用途限定必填且校验器拒收剥掉的
 | `schema/examples/sync-observation-example.json` | 观测件示例 |
 | `tools/validate_record.py` | 执行层：0 通过、1 不合法、2 用法；`--self-test` 跑证伪用例 |
 | `tools/run_all_checks.py` | 一次跑完自检、全部示例、观测件、预检登记册与 JSON Schema 交叉验证 |
+| `tools/build_slice.py` | 离线回放：把已提交读数转成符合切片契约的剖面片段 |
+| `tools/check_readout.py` | 已提交读数工件一致性核对；阻塞轴 issuance 与切片冻结集双向互检 |
+| `tools/check_manifest.py` | 校验根与各研究子目录 SHA256SUMS 清单及文件摘要 |
+| `tools/regenerate_g3_normalized.py` | 按声明的保守归一再生 g3 单源三轴 ρ/n_eff 与联合 bootstrap 区间 |
 | `tools/cosine_threshold_smoke.py` | 余弦阈值 helper 的冒烟测试；不是去重检测器标定，不带门 |
 | `thresholds-declaration.md` | 一页阈值声明表，验收方自行声明阈值后重跑 |
 | `tools/self_test_manifest.md` | 规则与证伪用例的对照表：哪条规则由哪个用例守住 |

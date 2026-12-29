@@ -5,20 +5,22 @@
   dataset-side record of what a public dataset card actually supports — not an existing
   organisation.
 - Current release: `EEO-DSR-V0.6.6` on `main` (`8b207e99a36d13bd93926deb5c7d91ca803290a8`, tag `v0.6.6` → `8b207e99a36d13bd93926deb5c7d91ca803290a8`), schema still `eeo-dataset-review/0.5`
- `c6bbfff337c043b8ceeec9b3a3841d53eb4915ba`), schema still `eeo-dataset-review/0.5`
   pending the `chain.readout` migration, observation `eeo-sync-observation/0.1`.
   V0.6 separates ITR / NEES / ICR and makes G1-G3 labeling obligations rather than a single release gate;
   the public and interface rules are in `GOVERNANCE-ADDENDUM.md`.
-- What exists: method, record and observation schemas, validator with 151 self-test cases,
+- What exists: method, record and observation schemas, validator with 151 rejection-mutation self-test
+  cases and 2 positive controls,
   threshold declaration, entry/licensing text, Phase 0 disclosure census with three dated results
   (2026-11-25, 2026-11-25-r2 and 2026-11-26), the cosine threshold helper smoke test, and
   `tools/feature_representation.py` plus `tools/reference_deviation.py`; a real DROID fingerprint
   sample (1,999 episodes, two declared state/action representations) and a hard-negative calibration
   at a research placeholder W.
-- 2026-11-27 worktree (not committed): paired fixed/full comparison with paired 2×2 and continuous
+- 2026-11-27 research readouts (committed): paired fixed/full comparison with paired 2×2 and continuous
   width/endpoint comparison; energy-distance diagnostic with 0.9 subsampling intervals and pooled
   nulls; bidirectional TRI↔Gates site deviation; 43 success-conflict label-consistency readout;
-  three equivalence classes; 20-card Phase 0 baseline (old three-state wording; four-state not rerun) plus a separate 2-card RoboMIND/RH20T supplement; local pre-check layer and aggregate register.
+  three equivalence classes; 20-card Phase 0 baseline (old three-state wording; four-state not rerun) plus a separate 2-card RoboMIND/RH20T supplement.
+  The pre-check layer and aggregate register are committed separately in `entry/PRECHECK_LAYER.md` and
+  `entry/precheck-register.json`.
   See `research/v0.6/2026-11-27-recap/`, `research/v0.6/reference-and-representation/2026-11-27-readout/`
   and `MINIMAL-SIGNABLE.md`.
 - V0.6 research (now in V0.6.5): `tools/dataset_driver.py` implements episode→cluster aggregation,
@@ -80,7 +82,8 @@
   (`dataset_id: droid-1k-sample`, `level: task`) is a record that V0.5 would have
   accepted and that the current gate rejects. It is a fixture, not a corpus record.
 - The new rule has **not triggered on in-repo corpus**: all seven shipped record
-  examples are `scene` level, so the 151/151 self-test green means the rule's own
+  examples are `scene` level, so the 151/151 rejection-mutation self-test green (plus 2/2 positive
+  controls accepted) means the rule's own
   fixtures behave as intended, not that its effect on real records has been verified.
   This mirrors the ERS D7 case — a whole rung no report can enter; the green self-test
   must not be read as evidence that the gate was exercised on a real corpus record.
