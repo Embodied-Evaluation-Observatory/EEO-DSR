@@ -24,6 +24,23 @@ def main():
     if dr.returncode != 0:
         failures.append("dataset-driver")
 
+    READOUT = os.path.join(ROOT, "tools", "check_readout.py")
+    ro = subprocess.run([sys.executable, READOUT, "--self-test"], capture_output=True, text=True)
+    for line in (ro.stdout or "").strip().splitlines():
+        print(line)
+    if ro.returncode != 0:
+        failures.append("readout-self-test")
+
+    g3 = os.path.join(ROOT, "research", "v0.6", "variance-probe",
+                      "2026-11-26-g3-single-source")
+    ro_files = sorted(glob.glob(os.path.join(g3, "driver-*.json")))
+    ro_files.append(os.path.join(g3, "three-axis.json"))
+    ro2 = subprocess.run([sys.executable, READOUT] + ro_files, capture_output=True, text=True)
+    for line in (ro2.stdout or "").strip().splitlines():
+        print(line)
+    if ro2.returncode != 0:
+        failures.append("readout-committed")
+
     st = run(["--self-test"])
     print(st.stdout.strip().splitlines()[-1] if st.stdout else "self-test: no output")
     if st.returncode != 0:

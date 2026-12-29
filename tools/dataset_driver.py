@@ -400,7 +400,8 @@ def read_corpus(path: str) -> tuple[list[dict[str, str]], dict[str, int]]:
 
 def report(rows: Sequence[Mapping[str, Any]], key_fields: Sequence[str],
            rho_low: float | None = None,
-           claim_scope: str = "success_rate_precision_not_training_information") -> dict[str, Any]:
+           claim_scope: str = "success_rate_precision_not_training_information",
+           row_universe: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Build a dataset-side report.
 
     - n_eff is computed by the exact per-cluster sum, not by mbar.
@@ -459,8 +460,9 @@ def report(rows: Sequence[Mapping[str, Any]], key_fields: Sequence[str],
         "bound": None,
     }
 
-    return {
+    payload: dict[str, Any] = {
         "cluster_key": "||".join(key_fields),
+        "key_fields": list(key_fields),
         "claim_scope": claim_scope,
         "summary": summary,
         "information_status": info_status,
@@ -476,6 +478,9 @@ def report(rows: Sequence[Mapping[str, Any]], key_fields: Sequence[str],
             "note": "effective N is for success-rate precision, not training information; a record waits for a bootstrap interval.",
         },
     }
+    if row_universe is not None:
+        payload["row_universe"] = dict(row_universe)
+    return payload
 
 
 def write_report(path: str, payload: Mapping[str, Any]) -> None:
@@ -751,6 +756,8 @@ def main() -> int:
     parser.add_argument("--source-rows", type=int, default=None)
     parser.add_argument("--cannot-cluster", type=int, default=None)
     parser.add_argument("--claim-scope", default="success_rate_precision_not_training_information")
+    parser.add_argument("--row-universe", default=None,
+                          help="JSON object {id, definition, n} naming the row universe")
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -767,6 +774,7 @@ def main() -> int:
         )
         if cannot_cluster < 0 or source_rows < counts["rows_used"] + cannot_cluster:
             raise ContractError("source_rows, cannot_cluster, and usable rows do not add up")
+        row_universe = json.loads(args.row_universe) if args.row_universe else None
         payload = {
             "label": args.label,
             "input": os.path.basename(args.input),
@@ -775,7 +783,7 @@ def main() -> int:
             "cannot_cluster": cannot_cluster,
             "unclusterable_share": cannot_cluster / source_rows if source_rows else None,
             **report(rows, key_fields=("scene_id",), rho_low=args.rho_low,
-                     claim_scope=args.claim_scope),
+                     claim_scope=args.claim_scope, row_universe=row_universe),
         }
         write_report(args.out, payload)
         print(json.dumps({
