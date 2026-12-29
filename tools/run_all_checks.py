@@ -41,6 +41,27 @@ def main():
     if ro2.returncode != 0:
         failures.append("readout-committed")
 
+    SLICE = os.path.join(ROOT, "tools", "build_slice.py")
+    sl = subprocess.run([sys.executable, SLICE, "--self-test"], capture_output=True, text=True)
+    for line in (sl.stdout or "").strip().splitlines():
+        print(line)
+    if sl.returncode != 0:
+        failures.append("slice-self-test")
+
+    sl_ex = os.path.join(g3, "slice-site.json")
+    slv = subprocess.run([sys.executable, SLICE, "--validate", sl_ex], capture_output=True, text=True)
+    for line in (slv.stdout or "").strip().splitlines():
+        print(line)
+    if slv.returncode != 0:
+        failures.append("slice-example")
+
+    sums = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_manifest.py")],
+                          capture_output=True, text=True)
+    for line in (sums.stdout or "").strip().splitlines():
+        print(line)
+    if sums.returncode != 0:
+        failures.append("checksums")
+
     st = run(["--self-test"])
     print(st.stdout.strip().splitlines()[-1] if st.stdout else "self-test: no output")
     if st.returncode != 0:

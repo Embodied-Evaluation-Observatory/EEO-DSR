@@ -76,6 +76,35 @@ DIM_REASONS = (
 SPLITS = ("workstation-object", "scene", "environment", "not declared", "frame-wise")
 AXES = ("workstation-object", "scene", "environment")
 LEVELS = ("workstation_object", "scene", "environment", "task", "other")
+
+# Blocked issuance scope, keyed on the structured (dataset.dataset_id,
+# neev.cluster.level) pair -- NOT on level alone. The blocked research axis is
+# the DROID 1.0.1 `building||current_task` (task_text) axis. "task" level by
+# itself is a method choice and must not be banned: a clean task-level record
+# from another corpus is not affected by the DROID string-normalization
+# reconciliation. This mirrors the slice-gate frozen set in tools/build_slice.py
+# and stays in place as the backstop after a readout artifact pointer lands.
+# This narrows the acceptance set relative to EEO-DSR-V0.5 (a DROID task-level
+# record would previously have passed); see STATUS.md "Record-gate acceptance
+# set" for the narrowing, witness, and the note that the rule has not fired on
+# in-repo corpus.
+BLOCKED_CLUSTER_PAIRS = frozenset({("droid-1k-sample", "task")})
+BLOCKED_AXIS_POLICY = {
+    "reason_pointer": (
+        "research/v0.6/variance-probe/2026-11-26-g3-single-source/README.md "
+        "(task_text K=2,432 vs 2,376 reconciliation unclosed)"
+    ),
+    "removal_condition": (
+        "the building||current_task per-cluster reconciliation closes and the "
+        "block-lifting decision is recorded in the record ledger"
+    ),
+    "dataset_id_note": (
+        "Blocked scope is the DROID 1.0.1 release task_text axis; the pinned "
+        "dataset_id 'droid-1k-sample' is the token this repo's DROID records "
+        "declare. Reconcile this constant when the first real DROID record "
+        "names its actual dataset_id, alongside any block lift."
+    ),
+}
 NEES_STATUS = ("computable", "interval", "upper_bound", "unestimable_zero_variance",
                "unestimable_alignment", "unestimable_other")
 NEES_REASONS = {
@@ -817,6 +846,12 @@ def check(rec):
         cl = {}
     need(cl.get("axis") in AXES, f"neev.cluster.axis must be one of {AXES}")
     need(cl.get("level") in LEVELS, f"neev.cluster.level must be one of {LEVELS}")
+    if (ds.get("dataset_id"), cl.get("level")) in BLOCKED_CLUSTER_PAIRS:
+        errs.append(
+            f"dataset {ds.get('dataset_id')!r} cluster.level {cl.get('level')!r} is a "
+            f"blocked axis; while its tie-break block stands this record cannot enter an "
+            f"issuance path ({BLOCKED_AXIS_POLICY['reason_pointer']}). The block lifts "
+            f"only when {BLOCKED_AXIS_POLICY['removal_condition']}.")
     k_cnt = cl.get("count")
     need(is_int(k_cnt) and k_cnt >= 1, "neev.cluster.count must be a positive integer")
     ms = cl.get("mean_size")
@@ -1914,6 +1949,27 @@ def run_self_test(example_dir):
                     r["neev"]["sync"]["alignment"].update({"outcome": "not_required"})),
          "at least one continuity finding")
 
+    # Blocked pair: the DROID task_text axis is rejected, whether or not its
+    # own tie-break is flagged.
+    case("blocked DROID task axis rejected", base,
+         setp(["neev", "cluster", "level"], "task"), "blocked axis")
+
+    # Positive controls: a non-blocked level on the DROID record, and a
+    # task-level record from another corpus, both clear the blocked-pair check.
+    # The gate is neither a level-only ban nor a reject-all.
+    accept_cases = []
+
+    def acase(name, src, mutate):
+        rec = copy.deepcopy(src)
+        mutate(rec)
+        accept_cases.append((name, rec))
+
+    acase("non-blocked scene level accepted", base,
+          setp(["neev", "cluster", "level"], "scene"))
+    acase("other-corpus task level accepted", base,
+          lambda r: (r["dataset"].update({"dataset_id": "fixture-multitask"}),
+                     r["neev"]["cluster"].update({"level": "task"})))
+
     obs_cases = []
 
     def scase(name, mutate, expect):
@@ -1954,6 +2010,14 @@ def run_self_test(example_dir):
         elif not any(expect in e for e in errs):
             failed += 1
             print(f"  FAIL {name}: rejected for the wrong reason: {errs[0]}")
+        else:
+            print(f"  ok   {name}")
+    for name, rec in accept_cases:
+        errs = check(rec)
+        blocked = [e for e in errs if "blocked axis" in e]
+        if blocked:
+            failed += 1
+            print(f"  FAIL {name}: rejected on blocked axis: {blocked[0]}")
         else:
             print(f"  ok   {name}")
     for name, doc, expect in obs_cases:

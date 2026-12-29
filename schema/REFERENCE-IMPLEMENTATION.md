@@ -6,8 +6,11 @@
 
 - `schema/record.schema.json`：记录结构；
 - `schema/sync-observation.schema.json`：时钟观测件；
+- `schema/slice/`：切片读数剖面片段（DSR 簇身份段），不是记录 schema，不向签名记录新增必填字段；
 - `tools/validate_record.py`：执行层校验，`--self-test` 150 例；退出码 0 通过、1 不合法、2 用法；
-- `tools/run_all_checks.py`：CI 入口，跑自检、示例、观测件与 JSON Schema。
+- `tools/build_slice.py`：离线回放，把已提交读数落成簇身份段切片，`--self-test` 与 `--validate`；
+- `tools/check_manifest.py`：核验根与各研究目录 `SHA256SUMS` 清单——列出文件存在且 sha256 匹配，根清单穷尽跟踪文件；
+- `tools/run_all_checks.py`：CI 入口，跑自检、示例、观测件、切片与 JSON Schema。
 
 ## 变更节奏
 

@@ -8,7 +8,7 @@
   pending the `chain.readout` migration, observation `eeo-sync-observation/0.1`.
   V0.6 separates ITR / NEES / ICR and makes G1-G3 labeling obligations rather than a single release gate;
   the public and interface rules are in `GOVERNANCE-ADDENDUM.md`.
-- What exists: method, record and observation schemas, validator with 150 self-test cases,
+- What exists: method, record and observation schemas, validator with 151 self-test cases,
   threshold declaration, entry/licensing text, Phase 0 disclosure census with three dated results
   (2026-11-25, 2026-11-25-r2 and 2026-11-26), the cosine threshold helper smoke test, and
   `tools/feature_representation.py` plus `tools/reference_deviation.py`; a real DROID fingerprint
@@ -23,7 +23,8 @@
 - V0.6 research (now in V0.6.5): `tools/dataset_driver.py` implements episode→cluster aggregation,
   deff/n_eff, zero-failure bounds, cluster budget, and the rho-low cap, with an external known-answer
   fixture. The corrected DROID single-source probe is in `research/v0.6/variance-probe/2026-11-26-g3-single-source/`:
-  three axes on 73,413 rows, site K=69 / n_eff=589.745, task_text K=2,418 / n_eff=6,053.998,
+  three axes on 73,413 rows, grouped under the declared conservative normalization:
+  site K=64 / n_eff=568.234, task_text K=2,376 / n_eff=6,027.313,
   native K=2,220 / n_eff=5,953.539. The mirror `building||language_instruction` text-unit axis
   (K=53,714; point ICC 0.766531) is not a task axis and is not published as one. No NEES record
   is issued without a calibrated conditional interval; the current readout is point-only.
@@ -31,7 +32,7 @@
   implementation, a buyer reference distribution, a declared DROID train/test split for D5b, any
   real-corpus NEES reading, D2 inter-annotator agreement, `near-take` equivalence-class definition,
   D1b (cards versus an index), a 50–100-card Phase 0 expansion or public dashboard, a formal ITR
-  record, and reconciliation of the tie-break subset K=2,432 with the single-source task_text K=2,418. Cluster-level bootstrap exists as a research tool, but its nominal 95% coverage is not
+  record, and reconciliation of the tie-break subset K=2,432 with the single-source task_text K=2,376. Cluster-level bootstrap exists as a research tool, but its nominal 95% coverage is not
   established. None of these are promised.
 - Scale, stated plainly: one maintainer, a handful of releases, no external users yet. Treat the
   outputs as a working record, not as an authority.
@@ -51,6 +52,42 @@
   pairs per class, and the record fields with fixture/result hashes. The production detector is not
   implemented. At W=0.90 the 2% copy FNR is 96/150 for summary and 60/150 for traj16; `0/150` and
   `2/246` are Clopper–Pearson upper bounds, not working points.
+
+## Record-gate acceptance set
+
+- The record gate (`tools/validate_record.py`) blocks a record only on the pair
+  `(dataset.dataset_id, neev.cluster.level)` — currently `("droid-1k-sample", "task")`
+  for the DROID task_text axis whose reconciliation is unclosed. `cluster.level` alone
+  is not the axis; records from another corpus at task level pass the gate.
+- **Coverage of the frozen pair.** The pair matches only the fixture token
+  `droid-1k-sample` declared by the DROID records in this tree. It does **not** cover a
+  real DROID record that declares another id (`droid`, `droid-1.0.1`, or any other);
+  such a record passes the record gate. The round-6 narrowing moved protection from
+  "too broad (rejects every task-level record)" to "zero against unseen real DROID ids".
+  This is a theoretical exposure while no record has been issued, but the limit is
+  stated here so the claimed protection does not exceed the actual.
+- **Fork since the v0.5 tag.** The acceptance set has been narrowed since the `v0.5`
+  tag (the copy frozen in `releases/v0.5/manifest.json`). A record the frozen v0.5
+  code accepts may be rejected by the current code; that verdict difference is recorded
+  here and is expected, not a defect. The method version token stays `EEO-DSR-V0.5`
+  because no record has been issued under this research tree; anyone re-running the
+  frozen v0.5 build should treat the difference as documented.
+- This is an **acceptance-set narrowing**, not a silent patch. Under the `EEO-DSR-V0.5`
+  schema a DROID task-level record would have been accepted; it is now rejected. The
+  change and witness are recorded here instead of a version bump.
+- Witness: the constructed self-test case `blocked DROID task axis rejected`
+  (`dataset_id: droid-1k-sample`, `level: task`) is a record that V0.5 would have
+  accepted and that the current gate rejects. It is a fixture, not a corpus record.
+- The new rule has **not triggered on in-repo corpus**: all seven shipped record
+  examples are `scene` level, so the 151/151 self-test green means the rule's own
+  fixtures behave as intended, not that its effect on real records has been verified.
+  This mirrors the ERS D7 case — a whole rung no report can enter; the green self-test
+  must not be read as evidence that the gate was exercised on a real corpus record.
+- **Pre-issuance reconciliation.** Before the first real DROID record is issued, the
+  frozen pair must be reconciled against that record's actual `dataset_id`; this is a
+  tracked pre-issuance item in `MINIMAL-SIGNABLE.md` §2, not a note relying on a human
+  remembering it. A free-text readout pointer (artifact id/path) will replace the pair
+  lookup later; this pair gate stays as a fallback.
 
 ## Releases
 

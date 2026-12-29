@@ -1,0 +1,139 @@
+{
+  "axis": "site_single_source",
+  "generated": "2026-12-30",
+  "input": "droid_raw_single_source.csv.gz",
+  "row_universe": "single_source_rows",
+  "rows": 73413,
+  "normalization": {
+    "rule": "NFKC; strip; collapse internal whitespace; lowercase; strip trailing periods",
+    "scope": "Conservative normalization applied to free-text key components. Apostrophes and address suffixes are NOT merged; those remain unresolved near-duplicates listed below.",
+    "raw_distinct": 69,
+    "normalized_distinct": 64,
+    "case_only_collision_count": 5,
+    "adopted": true,
+    "adoption_reason": "claim_scope declares cluster = building; counting a case/whitespace variant of the same building as two buildings is a measurement defect against the declared estimable, not an entity-identity decision. Lowercasing/whitespace folding is not a governance merge. The same consistent normalization is applied to the other two axes; this axis is not held to a different rule."
+  },
+  "case_only_collisions": [
+    {
+      "normalized": "autolab",
+      "variants": [
+        "AUTOLab",
+        "Autolab"
+      ],
+      "rows": 6212
+    },
+    {
+      "normalized": "bayes - kitchen 1",
+      "variants": [
+        "Bayes - Kitchen 1",
+        "Bayes - kitchen 1"
+      ],
+      "rows": 342
+    },
+    {
+      "normalized": "glen's office",
+      "variants": [
+        "Glen's office",
+        "glen's office"
+      ],
+      "rows": 2322
+    },
+    {
+      "normalized": "glens office",
+      "variants": [
+        "Glens office",
+        "glens office"
+      ],
+      "rows": 813
+    },
+    {
+      "normalized": "mila staff kitchen",
+      "variants": [
+        "Mila Staff Kitchen",
+        "Mila staff kitchen"
+      ],
+      "rows": 873
+    }
+  ],
+  "adopted_normalized_readout": {
+    "clusters": 64,
+    "rho": 0.10002105815708791,
+    "n_eff": 568.2336077182471,
+    "basis": "conservative normalization above; site corpus regenerated on this basis"
+  },
+  "superseded_raw_readout": {
+    "status": "archived_not_comparable",
+    "clusters": 69,
+    "rho": 0.10461333686070409,
+    "n_eff": 589.745400072762,
+    "basis": "raw building labels as committed before normalization",
+    "note": "Retained for traceability only; built on raw labels and not comparable to the adopted normalized readout."
+  },
+  "direction": {
+    "observed": "On this data, splitting one building into raw case/whitespace variants raises both rho and n_eff: the 69-cluster readout has rho=0.104613 and n_eff=589.745, versus rho=0.100021 and n_eff=568.234 at 64 entities.",
+    "n_eff_gap": "Keeping the 69-label readout leaves n_eff 21.51 higher (+3.65% relative to the 69-cluster readout), i.e. the effective-evidence estimate was optimistic.",
+    "mechanism": "Merging the case-only variants lowers rho, but the mean cluster size rises enough that the per-cluster n_eff sum falls on net; n_eff is not driven by rho alone.",
+    "correction": "An earlier note stated that more label-variant splits depress rho and inflate n_eff. The rho half of that statement is reversed on this data; only the n_eff-inflation direction holds."
+  },
+  "other_axes_check": {
+    "task_text": "building||current_task regenerated on the same normalization: K 2,418 -> 2,376.",
+    "native": "scene_id||building||robot_serial: applying normalization to the building and serial components merges no composite; K stays 2,220 and rho/n_eff are unchanged."
+  },
+  "note": "Unresolved label variants and granularity mismatches are listed above and are NOT merged. Entity identity for the label variants requires an approved canonicalization mapping; the granularity mismatches require a room→building entity-resolution mapping.",
+  "label_variant_candidates": [
+    {
+      "candidate": [
+        "780 Shary",
+        "780 Shary Ave"
+      ],
+      "kind": "address_suffix",
+      "reason": "address suffix 'Ave'; may be the same room, unverified. Same-entity label variant; needs an approved canonicalization mapping."
+    },
+    {
+      "candidate": [
+        "Glens office",
+        "Glen's office"
+      ],
+      "kind": "apostrophe",
+      "reason": "apostrophe variant; may be the same room, unverified. Same-entity label variant; needs an approved canonicalization mapping."
+    },
+    {
+      "candidate": [
+        "TRI",
+        "TRI HQ"
+      ],
+      "kind": "suffix",
+      "reason": "suffix; likely distinct, unverified. Same-entity label variant; needs an approved canonicalization mapping."
+    }
+  ],
+  "granularity_mismatch": [
+    {
+      "candidate": [
+        "Gates",
+        "Gates G60",
+        "Gates G60 Kitchen"
+      ],
+      "kind": "sub_location",
+      "reason": "prefix/suffix; likely distinct rooms, unverified. Under cluster=building these are rooms inside a building, not duplicate strings; merging needs a room→building entity-resolution mapping."
+    },
+    {
+      "candidate": [
+        "G60",
+        "Gates G60"
+      ],
+      "kind": "sub_location",
+      "reason": "short alias; likely distinct rooms, unverified. Granularity mismatch (room vs building), not a string-normalization near-duplicate."
+    },
+    {
+      "candidate": [
+        "Bayes - Kitchen",
+        "Bayes - Kitchen 1",
+        "Bayes - Kitchen 3",
+        "Bayes - Kitchen Level 1"
+      ],
+      "kind": "sub_location",
+      "reason": "room-number suffix; likely distinct rooms, unverified. Granularity mismatch (room vs building), not a string-normalization near-duplicate."
+    }
+  ],
+  "classification_note": "Two unresolved kinds are kept apart. (1) label_variant_candidates are apostrophe/address-suffix variants of the same entity; resolving them is an approved canonicalization mapping, a governance decision. (2) granularity_mismatch are sub-locations (rooms) inside a building; under cluster=building they are a different granularity, and merging requires a room→building entity-resolution mapping, not string normalization. Neither class is merged by the conservative normalization here."
+}

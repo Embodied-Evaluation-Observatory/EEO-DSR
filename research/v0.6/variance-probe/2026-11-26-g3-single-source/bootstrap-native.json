@@ -13,6 +13,20 @@
   "method": "cluster bootstrap; resample K clusters with replacement; ICC(1) per replicate",
   "replicates_requested": 1000,
   "replicates_valid": 1000,
+  "bootstrap": {
+    "resampling_unit": "cluster",
+    "replicates": 1000,
+    "seed": 20261126,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "method": "Joint cluster bootstrap: per replicate resample K clusters with replacement, compute that replicate's rho and its n_eff at its own rho; the interval is the 2.5/97.5 percentile of the replicate distribution. rho and cluster size co-vary in resampling; this is not a plug-in interval that substitutes the rho bounds into the point n_0.",
+    "interval_calibration": "measured_below_nominal",
+    "nominal_95_claim": "not_permitted",
+    "calibration_note": "The K cluster-size table for this axis is not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage is below the nominal 95% level. This interval is a diagnostic research readout, not a nominal 95% CI.",
+    "precision_note": "Endpoints are B=1000 replicate 2.5/97.5 percentiles (~25th/975th order statistics); the fixed seed makes them reproducible, not converged. Monte Carlo error is at the thousandths level, not millionths; rho endpoints are rounded to 3 decimals."
+  },
   "point": {
     "rho_unclipped": 0.28452378847464543,
     "rho_zero_clipped": 0.28452378847464543,
@@ -22,14 +36,14 @@
     "p_bar": 0.7958904858188972
   },
   "interval_95": {
-    "low": 0.2581172759193779,
-    "high": 0.3139812599854443,
-    "method": "percentile"
+    "low": 0.258,
+    "high": 0.314,
+    "method": "joint cluster bootstrap percentile; resample K clusters with replacement, ICC(1) per replicate"
   },
   "n_eff_interval": {
-    "low": 5519.340377449994,
-    "high": 6428.406390940078,
-    "method": "per replicate n_eff at its rho, then percentile",
+    "low": 5519.34,
+    "high": 6428.41,
+    "method": "joint cluster bootstrap; per-replicate n_eff at its own rho, then 2.5/97.5 percentile",
     "relative_width": 0.15217363258739017
   },
   "distribution": {

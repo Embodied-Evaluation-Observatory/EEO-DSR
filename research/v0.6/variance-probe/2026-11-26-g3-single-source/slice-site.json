@@ -1,0 +1,71 @@
+{
+  "slice_profile": "eeo-slice/0.1",
+  "profiles": {
+    "slice": "eeo-slice/0.1",
+    "cluster_identity": "dsr-cluster-identity/0.1"
+  },
+  "status": "unreviewed_draft_in_repo",
+  "report": {
+    "profile": "ers-report.schema.json",
+    "anchor": {
+      "state": "declared",
+      "standard": "EEO-ERS",
+      "version": "1.0.1",
+      "doi": "10.5281/zenodo.25683788",
+      "note": "Report profile cited by name; this slice has not been run through the ERS validator. The followed standard version and its version DOI are recorded; the mutable Pages URL is not used as an anchor."
+    },
+    "release": {
+      "id": "single_source_site"
+    }
+  },
+  "snapshot": {
+    "reference": "eval_log_min",
+    "state": "declared_missing",
+    "reason": "aggregate-exact readout; no per-attempt seed or init_state_digest released"
+  },
+  "provenance": {
+    "references": [
+      "croissant-1.1",
+      "ro-crate/workflow-run-crate"
+    ],
+    "state": "undeclared"
+  },
+  "cluster_identity": {
+    "segment": "dsr.cluster_identity",
+    "key_fields": [
+      "building"
+    ],
+    "cluster_key": "building",
+    "key_source": {
+      "state": "declared",
+      "artifact": "site_corpus.csv.gz",
+      "revision": null,
+      "digest": "53e67cef985d47f106ef852e8d35b9034fb507a87e752a6800add1394df7f5c5"
+    },
+    "row_universe": {
+      "id": "single_source_rows",
+      "definition": "six-column raw single-source table used by all three axes",
+      "n": 73413
+    },
+    "tie_break": {
+      "status": "applied",
+      "rule": null,
+      "note": "Upstream deduplication kept one record per duplicate UUID; the selecting rule is not evidenced from the released artifact. Cluster membership (K=64, on the declared conservative normalization) is invariant to the rule, but per-cluster outcomes and rho=0.100021 are rule-sensitive; 43 conflict groups all involve success (see label-conflict readout)."
+    },
+    "unclusterable": {
+      "count": 0,
+      "basis": "rows with an empty or missing cluster key dropped at corpus read; this count is scoped to the row_universe above",
+      "k_and_n_same_universe": true,
+      "upstream_exclusions": {
+        "ledger": "row-universes.json",
+        "note": "Missing/negative scene key and duplicate-uuid rows are booked in this ledger; the unclusterable count covers only this corpus-read layer."
+      }
+    },
+    "declarations": {
+      "per_trial_rows": {
+        "state": "declared_missing",
+        "note": "aggregate-exact artifact; no per-episode rows released"
+      }
+    }
+  }
+}

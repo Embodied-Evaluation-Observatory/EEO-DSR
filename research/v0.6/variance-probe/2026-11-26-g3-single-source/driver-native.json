@@ -11,7 +11,12 @@
       "0.1": 29
     }
   },
-  "cluster_key": "scene_id",
+  "cluster_key": "scene_id||building||robot_serial",
+  "key_fields": [
+    "scene_id",
+    "building",
+    "robot_serial"
+  ],
   "effective_n_success_rate": {
     "claim_scope": "success_rate_precision_at_single_source_composite_scene_key_not_training_information",
     "deff_effective": 12.330984400025207,
@@ -64,31 +69,32 @@
   "source_rows": 73413,
   "summary": {
     "clusters": 2220,
-    "constant_clusters": 958,
-    "constant_episodes": 22213,
-    "denominator": "all clusters; singletons contribute exactly 1",
     "episodes": 73413,
-    "multi_clusters": 2003,
-    "multi_episodes": 73196,
-    "neff_interval_high": 73413,
-    "neff_interval_low": 2220,
-    "neff_interval_relative_width": 0.9697601242286789,
-    "neff_interval_width": 71193,
+    "singletons": 217,
     "singleton_episodes": 217,
     "singleton_exact_contribution": 217,
-    "singletons": 217,
+    "multi_clusters": 2003,
+    "multi_episodes": 73196,
     "variable_clusters": 1045,
     "variable_episodes": 50983,
+    "constant_clusters": 958,
+    "constant_episodes": 22213,
     "zero_variance_clusters_all": 1175,
-    "zero_variance_clusters_estimable": 958,
-    "zero_variance_share": 0.4782825761357963,
     "zero_variance_share_all": 0.5292792792792793,
-    "zero_variance_share_estimable": 0.4782825761357963
+    "zero_variance_clusters_estimable": 958,
+    "zero_variance_share_estimable": 0.4782825761357963,
+    "zero_variance_share": 0.4782825761357963,
+    "neff_interval_low": 2220,
+    "neff_interval_high": 73413,
+    "neff_interval_width": 71193,
+    "neff_interval_relative_width": 0.9697601242286789,
+    "denominator": "all clusters; singletons contribute exactly 1"
   },
   "unclusterable_share": 0.0,
   "zero_failure_bounds": {
     "failures": 15054,
     "reason": "observed_failures",
     "status": "not_applicable"
-  }
+  },
+  "key_note": "The native axis groups by the composite scene_id|building|robot_serial. Applying the declared conservative normalization to the building and serial components does not merge any composite: K remains 2,220. The derived three-column corpus packs the composite into its generic scene_id column (separated by '|')."
 }

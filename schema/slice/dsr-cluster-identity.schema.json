@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eeo.local/schema/slice/dsr-cluster-identity/0.1",
+  "title": "DSR cluster-identity segment (slice profile fragment)",
+  "description": "The only segment a DSR slice adds. Report shape, nesting triple, per-cluster counts and attestations follow the ERS report profile; per-attempt environment snapshots follow the Archive eval_log_min; data provenance follows Croissant 1.1 (PROV-O chain-of-custody, DUO/ODRL terms) and the RO-Crate Workflow Run Crate. This fragment does not redefine those schemas; it carries the cluster-key provenance, tie-break state, and the non-clusterable ledger that none of them owns. This is a readout/profile fragment, not a record schema: no field here is mandatory on a signed record. Draft note: the $id host eeo.local is not resolvable on the public web; it is a local draft identifier, not a published immutable address.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["segment", "key_fields", "cluster_key", "row_universe"],
+  "properties": {
+    "segment": {
+      "const": "dsr.cluster_identity"
+    },
+    "key_fields": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "description": "Source field names the cluster key is built from. The cluster_key is their join on '||'."
+    },
+    "cluster_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The actual cluster key, equal to '||'.join(key_fields)."
+    },
+    "key_source": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "description": "Where the key fields and their values were fetched from. A declared source carries an artifact pointer, its revision (null if not captured) and a sha256 digest; a missing source is declared_missing, not filled with a filename alone.",
+      "properties": {
+        "state": { "$ref": "#/$defs/state-enum" },
+        "artifact": { "type": "string", "minLength": 1 },
+        "revision": { "type": ["string", "null"] },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "note": { "type": "string" }
+      }
+    },
+    "row_universe": {
+      "type": "object",
+      "required": ["id", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "definition": { "type": "string" },
+        "n": { "type": "integer", "minimum": 0 }
+      },
+      "description": "Named row universe the K and N both count over. K and N must share this population."
+    },
+    "tie_break": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": ["not_required", "applied", "blocked"],
+          "description": "not_required: a single record per key, no tie-break; applied: a named rule was run (rule may be null only when the note states the rule is not evidenced from the released artifact); blocked: the conflict set cannot be reconciled from the released artifact. blocked is a non-issuable hard failure: the slice validator rejects a slice whose tie_break is blocked; the readout is retained as blocked and cannot enter an issuance path."
+        },
+        "rule": { "type": ["string", "null"] },
+        "note": { "type": "string" }
+      }
+    },
+    "unclusterable": {
+      "type": "object",
+      "required": ["count", "basis", "k_and_n_same_universe"],
+      "additionalProperties": false,
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "basis": { "type": "string", "minLength": 1, "description": "Named rule that puts a row outside the clusterable population, scoped to the row_universe above." },
+        "k_and_n_same_universe": {
+          "const": true,
+          "description": "True only when the excluded count is named and both K and N are computed over the same remaining population. False means N still counts rows that K excludes; it is a hard failure, not a fillable box."
+        },
+        "upstream_exclusions": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Exclusions removed before this corpus read (e.g. missing-key rows, duplicate-uuid rows). They are booked in the named row-universe ledger, not in count, which covers only this corpus-read layer.",
+          "properties": {
+            "ledger": { "type": "string", "minLength": 1, "description": "Artifact pointer to the row-universe ledger that books the upstream exclusions." },
+            "note": { "type": "string" }
+          }
+        }
+      }
+    },
+    "declarations": {
+      "type": "object",
+      "description": "Three-state declarations for optional cluster-identity facts. state: declared = value carried; declared_missing = the source artifact cannot supply this fact and none is measured, estimated or invented; undeclared = not reported.",
+      "patternProperties": {
+        "^[a-z][a-z0-9_]*$": { "$ref": "#/$defs/state" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "state-enum": {
+      "enum": ["declared", "declared_missing", "undeclared"]
+    },
+    "state": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "properties": {
+        "state": { "$ref": "#/$defs/state-enum" },
+        "value": {},
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

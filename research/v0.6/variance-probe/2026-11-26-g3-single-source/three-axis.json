@@ -10,15 +10,192 @@
   "axes": [
     {
       "axis": "site_single_source",
-      "cluster_key": "scene_id",
+      "cluster_key": "building",
       "claim_scope": "success_rate_precision_at_single_source_site_building_not_training_information",
-      "K": 69,
+      "K": 64,
       "N": 73413,
       "singletons": 1,
-      "variable_clusters": 59,
-      "zero_variance_share_estimable": 0.1323529411764706,
-      "rho_point": 0.10461333686070409,
-      "n_eff_point": 589.745400072762,
+      "variable_clusters": 54,
+      "zero_variance_share_estimable": 0.14285714285714285,
+      "rho_point": 0.10002105815708791,
+      "n_eff_point": 568.2336077182471,
+      "deff_effective": 129.19510392000802,
+      "mbar_n_eff": 634.88509910933,
+      "mbar_overstatement": 0.11729593337276056,
+      "rho_free_interval": [
+        64,
+        73413
+      ],
+      "rho_free_interval_relative_width": 0.9991282197975835,
+      "negative_share": 0.0,
+      "bootstrap_replicates": 1000,
+      "key_fields": [
+        "building"
+      ],
+      "rho_joint_bootstrap_interval": [
+        0.061,
+        0.139
+      ],
+      "n_eff_joint_bootstrap_interval": [
+        411.45,
+        893.74
+      ],
+      "n_eff_joint_bootstrap_relative_width": 0.7390381518943089,
+      "bootstrap": {
+        "resampling_unit": "cluster",
+        "replicates": 1000,
+        "seed": 20261126,
+        "percentiles": [
+          2.5,
+          97.5
+        ],
+        "method": "Joint cluster bootstrap: per replicate resample K clusters with replacement, compute that replicate's rho and its n_eff at its own rho; the interval is the 2.5/97.5 percentile of the replicate distribution. rho and cluster size co-vary in resampling; this is not a plug-in interval that substitutes the rho bounds into the point n_0.",
+        "interval_calibration": "measured_below_nominal",
+        "nominal_95_claim": "not_permitted",
+        "calibration_note": "The K cluster-size table for this axis is not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage is below the nominal 95% level. This interval is a diagnostic research readout, not a nominal 95% CI.",
+        "precision_note": "Endpoints are B=1000 replicate 2.5/97.5 percentiles (~25th/975th order statistics); the fixed seed makes them reproducible, not converged. Monte Carlo error is at the thousandths level, not millionths; rho endpoints are rounded to 3 decimals."
+      },
+      "issuance": {
+        "status": "not_blocked"
+      }
+    },
+    {
+      "axis": "task_text_single_source",
+      "cluster_key": "building||current_task",
+      "claim_scope": "success_rate_precision_at_single_source_task_text_not_training_information",
+      "K": 2376,
+      "N": 73413,
+      "singletons": 826,
+      "variable_clusters": 945,
+      "zero_variance_share_estimable": 0.3903225806451613,
+      "rho_point": 0.1880718423605383,
+      "n_eff_point": 6027.312798338873,
+      "deff_effective": 12.180054770051525,
+      "mbar_n_eff": 11084.686631966411,
+      "mbar_overstatement": 0.8390760530997081,
+      "rho_free_interval": [
+        2376,
+        73413
+      ],
+      "rho_free_interval_relative_width": 0.9676351599852887,
+      "negative_share": 0.0,
+      "bootstrap_replicates": 1000,
+      "key_fields": [
+        "building",
+        "current_task"
+      ],
+      "label_correction": "previous draft label cell_single_source was wrong; this axis is task text (building||current_task), not the mirror cell axis building||instruction",
+      "rho_joint_bootstrap_interval": [
+        0.16,
+        0.216
+      ],
+      "n_eff_joint_bootstrap_interval": [
+        5553.41,
+        6653.5
+      ],
+      "n_eff_joint_bootstrap_relative_width": 0.1802409631135455,
+      "bootstrap": {
+        "resampling_unit": "cluster",
+        "replicates": 1000,
+        "seed": 20261126,
+        "percentiles": [
+          2.5,
+          97.5
+        ],
+        "method": "Joint cluster bootstrap: per replicate resample K clusters with replacement, compute that replicate's rho and its n_eff at its own rho; the interval is the 2.5/97.5 percentile of the replicate distribution. rho and cluster size co-vary in resampling; this is not a plug-in interval that substitutes the rho bounds into the point n_0.",
+        "interval_calibration": "measured_below_nominal",
+        "nominal_95_claim": "not_permitted",
+        "calibration_note": "The K cluster-size table for this axis is not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage is below the nominal 95% level. This interval is a diagnostic research readout, not a nominal 95% CI.",
+        "precision_note": "Endpoints are B=1000 replicate 2.5/97.5 percentiles (~25th/975th order statistics); the fixed seed makes them reproducible, not converged. Monte Carlo error is at the thousandths level, not millionths; rho endpoints are rounded to 3 decimals."
+      },
+      "issuance": {
+        "status": "blocked",
+        "reason_pointer": "research/v0.6/variance-probe/2026-11-26-g3-single-source/README.md (task_text K=2,432 vs 2,376 reconciliation unclosed)",
+        "removal_condition": "the building||current_task per-cluster reconciliation closes and the block-lifting decision is recorded in the record ledger",
+        "scope": "blocked task_text axis only; site (building) and native (composite) are not blocked"
+      }
+    },
+    {
+      "axis": "native_single_source",
+      "cluster_key": "scene_id||building||robot_serial",
+      "claim_scope": "success_rate_precision_at_single_source_composite_scene_key_not_training_information",
+      "K": 2220,
+      "N": 73413,
+      "singletons": 217,
+      "variable_clusters": 1045,
+      "zero_variance_share_estimable": 0.4782825761357963,
+      "rho_point": 0.28452378847464543,
+      "n_eff_point": 5953.53928108529,
+      "deff_effective": 12.330984400025207,
+      "mbar_n_eff": 7251.1176302533095,
+      "mbar_overstatement": 0.21795074961384642,
+      "rho_free_interval": [
+        2220,
+        73413
+      ],
+      "rho_free_interval_relative_width": 0.9697601242286789,
+      "negative_share": 0.0,
+      "bootstrap_replicates": 1000,
+      "key_fields": [
+        "scene_id",
+        "building",
+        "robot_serial"
+      ],
+      "rho_joint_bootstrap_interval": [
+        0.258,
+        0.314
+      ],
+      "n_eff_joint_bootstrap_interval": [
+        5519.34,
+        6428.41
+      ],
+      "n_eff_joint_bootstrap_relative_width": 0.15217363258739017,
+      "bootstrap": {
+        "resampling_unit": "cluster",
+        "replicates": 1000,
+        "seed": 20261126,
+        "percentiles": [
+          2.5,
+          97.5
+        ],
+        "method": "Joint cluster bootstrap: per replicate resample K clusters with replacement, compute that replicate's rho and its n_eff at its own rho; the interval is the 2.5/97.5 percentile of the replicate distribution. rho and cluster size co-vary in resampling; this is not a plug-in interval that substitutes the rho bounds into the point n_0.",
+        "interval_calibration": "measured_below_nominal",
+        "nominal_95_claim": "not_permitted",
+        "calibration_note": "The K cluster-size table for this axis is not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage is below the nominal 95% level. This interval is a diagnostic research readout, not a nominal 95% CI.",
+        "precision_note": "Endpoints are B=1000 replicate 2.5/97.5 percentiles (~25th/975th order statistics); the fixed seed makes them reproducible, not converged. Monte Carlo error is at the thousandths level, not millionths; rho endpoints are rounded to 3 decimals."
+      },
+      "issuance": {
+        "status": "not_blocked"
+      }
+    }
+  ],
+  "native_matches_r3b": true,
+  "note": "Single-source rerun: all three axes use exactly the same 73,413 episode rows and outcomes from raw metadata, grouped under the declared conservative normalization. The cell axis here uses building||current_task, not building||language_instruction; current_task has 1,220 values, so this cell axis is coarser and is not comparable to the mirror cell axis K=53,714. The cross-source mirror/raw intersection remains blocked by the missing episode_index <-> uuid key.",
+  "nees_record": {
+    "status": "not_issued",
+    "reason": "research draft; no release gate"
+  },
+  "label_correction": {
+    "from": "cell_single_source",
+    "to": "task_text_single_source",
+    "reason": "raw metadata has current_task (1,220 values), not per-episode language_instruction; mirror cell key is building||instruction with K=53,714, this axis has K=2,418; do not call it cell"
+  },
+  "normalization": {
+    "rule": "NFKC; strip; collapse internal whitespace; lowercase; strip trailing periods; apostrophes and address suffixes are not merged",
+    "applies_to": [
+      "building",
+      "current_task",
+      "robot_serial free-text key components on all three axes"
+    ],
+    "basis_note": "All three axes are recomputed on this consistent-normalization basis. The raw six-column table is unchanged; normalization is applied when the composite key is packed into the derived corpus."
+  },
+  "superseded_readouts": {
+    "status": "archived_not_comparable",
+    "note": "Pre-normalization published values are retained for traceability only. They were built on raw/partially-normalized keys and are not comparable to the current consistent-normalization readouts.",
+    "site_single_source": {
+      "K": 69,
+      "rho": 0.10461333686070409,
+      "n_eff": 589.745400072762,
       "deff_effective": 124.48253092087265,
       "mbar_n_eff": 654.3081445749241,
       "mbar_overstatement": 0.10947562201281502,
@@ -31,25 +208,12 @@
         921.125562260302
       ],
       "n_eff_conditional_relative_width": 0.7381150854100521,
-      "rho_free_interval": [
-        69,
-        73413
-      ],
-      "rho_free_interval_relative_width": 0.9990601119692697,
-      "negative_share": 0.0,
-      "bootstrap_replicates": 1000
+      "basis": "raw building labels as committed before normalization"
     },
-    {
-      "axis": "task_text_single_source",
-      "cluster_key": "building||current_task",
-      "claim_scope": "success_rate_precision_at_single_source_task_text_not_training_information",
+    "task_text_single_source": {
       "K": 2418,
-      "N": 73413,
-      "singletons": 844,
-      "variable_clusters": 956,
-      "zero_variance_share_estimable": 0.3926302414231258,
-      "rho_point": 0.19174408379700483,
-      "n_eff_point": 6053.998435843183,
+      "rho": 0.19174408379700483,
+      "n_eff": 6053.998435843183,
       "deff_effective": 12.126365868440343,
       "mbar_n_eff": 11073.174468335426,
       "mbar_overstatement": 0.829067943390241,
@@ -62,56 +226,13 @@
         6614.515106953162
       ],
       "n_eff_conditional_relative_width": 0.17258580202523333,
-      "rho_free_interval": [
-        2418,
-        73413
-      ],
-      "rho_free_interval_relative_width": 0.9670630542274529,
-      "negative_share": 0.0,
-      "bootstrap_replicates": 1000,
-      "label_correction": "previous draft label cell_single_source was wrong; this axis is task text (building||current_task), not the mirror cell axis building||instruction"
-    },
-    {
-      "axis": "native_single_source",
-      "cluster_key": "scene_id",
-      "claim_scope": "success_rate_precision_at_single_source_composite_scene_key_not_training_information",
-      "K": 2220,
-      "N": 73413,
-      "singletons": 217,
-      "variable_clusters": 1045,
-      "zero_variance_share_estimable": 0.4782825761357963,
-      "rho_point": 0.28452378847464543,
-      "n_eff_point": 5953.53928108529,
-      "deff_effective": 12.330984400025207,
-      "mbar_n_eff": 7251.1176302533095,
-      "mbar_overstatement": 0.21795074961384642,
-      "rho_bootstrap_95": [
-        0.2581172759193779,
-        0.3139812599854443
-      ],
-      "n_eff_conditional_interval": [
-        5519.340377449994,
-        6428.406390940078
-      ],
-      "n_eff_conditional_relative_width": 0.15217363258739017,
-      "rho_free_interval": [
-        2220,
-        73413
-      ],
-      "rho_free_interval_relative_width": 0.9697601242286789,
-      "negative_share": 0.0,
-      "bootstrap_replicates": 1000
+      "basis": "partially-normalized building||current_task key before consistent normalization"
     }
-  ],
-  "native_matches_r3b": true,
-  "note": "Single-source rerun: all three axes use exactly the same 73,413 episode rows and outcomes from raw metadata. The cell axis here uses building||current_task, not building||language_instruction; current_task has 1,220 values, so this cell axis is coarser and is not comparable to the mirror cell axis K=53,714. The cross-source mirror/raw intersection remains blocked by the missing episode_index <-> uuid key.",
-  "nees_record": {
-    "status": "not_issued",
-    "reason": "research draft; no release gate"
   },
-  "label_correction": {
-    "from": "cell_single_source",
-    "to": "task_text_single_source",
-    "reason": "raw metadata has current_task (1,220 values), not per-episode language_instruction; mirror cell key is building||instruction with K=53,714, this axis has K=2,418; do not call it cell"
-  }
+  "interval_calibration": "measured_below_nominal",
+  "nominal_95_claim": "not_permitted",
+  "interval_calibration_note": "These three K size tables (64 / 2,376 / 2,220) are not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage sits below the nominal 95% level. The bootstrap intervals are diagnostic research readouts and must not be printed as nominal 95% CIs.",
+  "blocked_axes": [
+    "task_text_single_source"
+  ]
 }

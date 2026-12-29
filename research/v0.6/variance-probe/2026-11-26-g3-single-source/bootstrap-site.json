@@ -9,35 +9,49 @@
   "source_rows": 73413,
   "cannot_cluster": 0,
   "rows_used": 73413,
-  "clusters": 69,
+  "clusters": 64,
   "method": "cluster bootstrap; resample K clusters with replacement; ICC(1) per replicate",
   "replicates_requested": 1000,
   "replicates_valid": 1000,
+  "bootstrap": {
+    "resampling_unit": "cluster",
+    "replicates": 1000,
+    "seed": 20261126,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "method": "Joint cluster bootstrap: per replicate resample K clusters with replacement, compute that replicate's rho and its n_eff at its own rho; the interval is the 2.5/97.5 percentile of the replicate distribution. rho and cluster size co-vary in resampling; this is not a plug-in interval that substitutes the rho bounds into the point n_0.",
+    "interval_calibration": "measured_below_nominal",
+    "nominal_95_claim": "not_permitted",
+    "calibration_note": "The K cluster-size table for this axis is not in the percentile-cluster-bootstrap coverage calibration grid; measured coverage is below the nominal 95% level. This interval is a diagnostic research readout, not a nominal 95% CI.",
+    "precision_note": "Endpoints are B=1000 replicate 2.5/97.5 percentiles (~25th/975th order statistics); the fixed seed makes them reproducible, not converged. Monte Carlo error is at the thousandths level, not millionths; rho endpoints are rounded to 3 decimals."
+  },
   "point": {
-    "rho_unclipped": 0.10461333686070409,
-    "rho_zero_clipped": 0.10461333686070409,
-    "msb": 18.02838784590597,
-    "msw": 0.1466936222943692,
-    "m0": 1043.3283240529224,
+    "rho_unclipped": 0.10002105815708791,
+    "rho_zero_clipped": 0.10002105815708791,
+    "msb": 18.591802675098158,
+    "msw": 0.14743632842135307,
+    "m0": 1125.6416016191429,
     "p_bar": 0.794938157249496
   },
   "interval_95": {
-    "low": 0.06431886005088992,
-    "high": 0.14755963100405742,
-    "method": "percentile"
+    "low": 0.061,
+    "high": 0.139,
+    "method": "joint cluster bootstrap percentile; resample K clusters with replacement, ICC(1) per replicate"
   },
   "n_eff_interval": {
-    "low": 424.508983443765,
-    "high": 921.125562260302,
-    "method": "per replicate n_eff at its rho, then percentile",
-    "relative_width": 0.7381150854100521
+    "low": 411.45,
+    "high": 893.74,
+    "method": "joint cluster bootstrap; per-replicate n_eff at its own rho, then 2.5/97.5 percentile",
+    "relative_width": 0.7390381518943089
   },
   "distribution": {
-    "min": 0.0448186121160369,
-    "p025": 0.06431886005088992,
-    "median": 0.1019183426080473,
-    "p975": 0.14755963100405742,
-    "max": 0.17841312831994027,
+    "min": 0.03344429084242346,
+    "p025": 0.060808788113002256,
+    "median": 0.09511896925917557,
+    "p975": 0.13928850122783654,
+    "max": 0.16867325829924146,
     "negative_share": 0.0,
     "below_zero_clipped_to_zero": 0
   },

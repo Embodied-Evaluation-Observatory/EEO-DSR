@@ -1,2 +1,4 @@
 temp/
 *.repair.zip
+__pycache__/
+*.pyc

@@ -82,7 +82,7 @@ Phase 1 的最小可签发集、每项“不能说什么”、以及尚未完成
 | 时钟模型 | 只有规格与观测件格式，没有实现代码 |
 | episode 指纹 / 簇级 bootstrap | bootstrap 已有研究脚本；指纹研究实现 `tools/feature_representation.py`，无真实特征矩阵 |
 | 数据集侧驱动 | 研究实现，未发布：episode→簇、逐簇 n_eff、零失败界、预算、ρ 下端封顶 |
-| ITR | 单源三轴点值已有；正式记录未签发；条件区间未发布；task_text 轴受 tie-break K=2,432 vs 2,418 未对账阻塞 |
+| ITR | 单源三轴点值已有；正式记录未签发；条件区间未发布；task_text 轴受 tie-break K=2,432 vs 2,376 未对账阻塞 |
 | NEES 端到端 | 尚不可算：D2/D5a 未实现 |
 | ICR | 路线保留，未建，带 F1–F3 与止损 |
 | Phase 0 | 20 张普查为旧三态口径，四态未重跑；RoboMIND/RH20T 2 张补充在另一目录，不合并 |

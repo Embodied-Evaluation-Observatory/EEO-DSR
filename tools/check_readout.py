@@ -12,6 +12,9 @@ Assertions run only on fields that are present:
   * `cluster_key` equals the join of `key_fields`;
   * the driver population closes: `source_rows == rows_used + cannot_cluster`,
     and `summary.episodes == rows_used`; K and N are the same usable population;
+  * the reported K equals the distinct key-column count in the committed
+    corpus named by `input` (data gate: the label points at the real grouping,
+    not merely a self-consistent string);
   * excluded counts are named; K and N are not mixed across populations.
 
 A missing caliber field on a `new` artifact fails. Missing fields on a
@@ -23,8 +26,17 @@ missing a required caliber field; 2 usage error.
 from __future__ import annotations
 
 import argparse
+import csv
+import gzip
 import json
+import os
 import sys
+import tempfile
+
+try:
+    from build_slice import BLOCKED_CLUSTER_KEYS as SLICE_BLOCKED_KEYS
+except ImportError:  # pragma: no cover - the slice gate lives beside this tool
+    SLICE_BLOCKED_KEYS = frozenset()
 
 DRIVER_REQUIRED = ("row_universe",)
 AGGREGATE_REQUIRED = ("row_universe",)
@@ -34,7 +46,29 @@ def _join(key_fields) -> str:
     return "||".join(str(f) for f in key_fields)
 
 
-def check_driver(doc: dict) -> tuple[list[str], list[str]]:
+def _corpus_distinct(path: str, input_name: str) -> tuple[int | None, int | None]:
+    """Count distinct values of the generic corpus key column and its rows.
+
+    The three-column derived corpus always names the key column `scene_id`;
+    it packs whatever axis composite the driver groups by. Returns
+    (distinct, rows) or (None, None) when the corpus cannot be read.
+    """
+    corpus = os.path.join(os.path.dirname(os.path.abspath(path)), input_name)
+    if not os.path.exists(corpus):
+        return None, None
+    keys: set[str] = set()
+    rows = 0
+    with gzip.open(corpus, "rt", newline="") as fh:
+        reader = csv.DictReader(fh)
+        if "scene_id" not in (reader.fieldnames or []):
+            return None, None
+        for row in reader:
+            rows += 1
+            keys.add(row["scene_id"])
+    return len(keys), rows
+
+
+def check_driver(doc: dict, path: str = "<inline>") -> tuple[list[str], list[str]]:
     violations: list[str] = []
     missing = [f for f in DRIVER_REQUIRED if f not in doc]
 
@@ -63,6 +97,25 @@ def check_driver(doc: dict) -> tuple[list[str], list[str]]:
             violations.append(
                 f"summary.episodes {episodes} is not the usable population "
                 f"rows_used {rows_used}: K and N differ in population"
+            )
+
+    # Data gate: the reported K must equal the distinct key-column count in the
+    # committed corpus. The join check above only proves the label is internally
+    # self-consistent; this proves the label points at the column actually used.
+    input_name = doc.get("input")
+    if input_name and isinstance(summary, dict) and path != "<inline>":
+        clusters = summary.get("clusters")
+        distinct, corpus_rows = _corpus_distinct(path, input_name)
+        if distinct is not None and clusters is not None and distinct != clusters:
+            violations.append(
+                f"K {clusters} does not equal the {distinct} distinct key-column "
+                f"values in corpus {input_name}: the cluster-key label does not match "
+                f"the grouping actually committed"
+            )
+        if corpus_rows is not None and rows_used is not None and corpus_rows != rows_used:
+            violations.append(
+                f"corpus {input_name} has {corpus_rows} rows but rows_used is "
+                f"{rows_used}: K and N differ in population"
             )
 
     return violations, missing
@@ -94,6 +147,29 @@ def check_aggregate(doc: dict) -> tuple[list[str], list[str]]:
                 f"axis {axis.get('axis')!r}: N {n} is not the deduped universe "
                 f"same_rows_after_dedup {deduped}: K and N differ in population"
             )
+
+    # Cross-check the blocked-axis representation against the slice-gate frozen
+    # set. The block is expressed in three places: this aggregate's
+    # `issuance.status`, the slice gate's BLOCKED_CLUSTER_KEYS, and the record
+    # gate's (dataset_id, level) pair. This check keeps the aggregate and the
+    # slice gate from drifting: a blocked axis here must be blocked there, and
+    # vice versa. The reverse check runs only when the aggregate declares an
+    # issuance block, so plain fixtures without issuance are not flagged.
+    axes = [a for a in doc.get("axes", []) if isinstance(a, dict)]
+    blocked_here = {
+        a.get("cluster_key") for a in axes
+        if (a.get("issuance") or {}).get("status") == "blocked"
+    }
+    blocked_here.discard(None)
+    declares_issuance = any("issuance" in a for a in axes)
+    for key in sorted(blocked_here - SLICE_BLOCKED_KEYS):
+        violations.append(
+            f"axis cluster_key {key!r} is blocked in issuance but absent from the "
+            f"slice-gate frozen set {sorted(SLICE_BLOCKED_KEYS)}")
+    if declares_issuance:
+        for key in sorted(SLICE_BLOCKED_KEYS - blocked_here):
+            violations.append(
+                f"slice-gate frozen key {key!r} has no blocked issuance axis in this aggregate")
     return violations, missing
 
 
@@ -105,7 +181,7 @@ def check_doc(doc: dict, path: str = "<inline>") -> dict:
         violations, missing = check_aggregate(doc)
         kind = "aggregate"
     elif "summary" in doc:
-        violations, missing = check_driver(doc)
+        violations, missing = check_driver(doc, path)
         kind = "driver"
     else:
         return {"path": path, "class": "unrecognized", "violations": ["no recognized readout shape"]}
@@ -192,6 +268,55 @@ def self_test() -> int:
             "axes": [{"axis": "site", "K": 69, "N": 73413}]}
     r = check_doc(agg3)
     cases.append(("aggregate ledger break", any("exclusion ledger does not close" in v for v in r["violations"])))
+
+    # 9. Data gate: reported K matches the distinct corpus key-column count.
+    with tempfile.TemporaryDirectory() as td:
+        corpus = "site_corpus.csv.gz"
+        with gzip.open(os.path.join(td, corpus), "wt", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["episode_id", "scene_id", "outcome"])
+            for i, key in enumerate(["BAIR", "Gates", "TRI"]):
+                w.writerow([i, key, 1])
+        base = {"cluster_key": "building", "key_fields": ["building"], "input": corpus,
+                "source_rows": 3, "rows_used": 3, "cannot_cluster": 0,
+                "summary": {"clusters": 3, "episodes": 3}}
+        with open(os.path.join(td, "driver.json"), "w", encoding="utf-8") as fh:
+            json.dump(base, fh)
+        r = check_document(os.path.join(td, "driver.json"))
+        cases.append(("K matches corpus distinct", not r["violations"]))
+
+        # 10. Data gate: K labelled 4 but the corpus holds 3 distinct keys fails.
+        base["summary"] = {"clusters": 4, "episodes": 3}
+        with open(os.path.join(td, "driver.json"), "w", encoding="utf-8") as fh:
+            json.dump(base, fh)
+        r = check_document(os.path.join(td, "driver.json"))
+        cases.append(("K mismatch corpus distinct", any("does not equal the 3 distinct" in v for v in r["violations"])))
+
+    # 11. Blocked issuance axis matches the slice-gate frozen set: passes.
+    agg_ok = {"row_universe": {"id": "u", "n": 73413}, "axes": [
+        {"axis": "task_text", "cluster_key": "building||current_task", "K": 2376, "N": 73413,
+         "issuance": {"status": "blocked"}},
+        {"axis": "site", "cluster_key": "building", "K": 64, "N": 73413,
+         "issuance": {"status": "not_blocked"}},
+    ]}
+    r = check_doc(agg_ok)
+    cases.append(("blocked axis matches slice frozen set", not r["violations"]))
+
+    # 12. Blocked axis key absent from the slice-gate frozen set: fails.
+    agg_drift = {"row_universe": {"id": "u", "n": 73413}, "axes": [
+        {"axis": "task_text", "cluster_key": "building||other_task", "K": 2376, "N": 73413,
+         "issuance": {"status": "blocked"}},
+    ]}
+    r = check_doc(agg_drift)
+    cases.append(("blocked axis drift flagged", any("absent from the slice-gate frozen set" in v for v in r["violations"])))
+
+    # 13. Slice-gate frozen key with no blocked issuance axis: fails (reverse check).
+    agg_missing = {"row_universe": {"id": "u", "n": 73413}, "axes": [
+        {"axis": "site", "cluster_key": "building", "K": 64, "N": 73413,
+         "issuance": {"status": "not_blocked"}},
+    ]}
+    r = check_doc(agg_missing)
+    cases.append(("reverse slice-key drift flagged", any("has no blocked issuance axis" in v for v in r["violations"])))
 
     for name, ok in cases:
         print(f"  {'ok' if ok else 'FAIL'} {name}")
